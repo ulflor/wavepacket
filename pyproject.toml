@@ -44,10 +44,16 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest >= 8.3"]
-formatting = ["black  == 26.*"]
 dev = ["mypy >= 2.3",
        "coverage >= 7",
-       "scipy-stubs"
+       "scipy-stubs",
+       "black  == 26.*"
+]
+doc = ["sphinx >= 8.1.3",
+       "sphinx-autoapi >= 3.4.0",
+       "numpydoc >= 1.8.0",
+       "myst-nb >= 1.2",
+       "sphinx-rtd-theme >= 3.0.2"
 ]
 
 
