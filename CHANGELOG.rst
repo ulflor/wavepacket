@@ -35,6 +35,7 @@ Minor changes:
 - (#61) Added mypy settings
 - (#71) Channel operators throw more often on errors (invalid channels)
 - (#71) The grid now has a "ndim" property for the number of dimensions / degrees of freedom
+- (#72) upgraded documentation dependencies
 
 Bug fixes:
 
