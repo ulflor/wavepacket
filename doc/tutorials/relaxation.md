@@ -73,11 +73,9 @@ Note, though, that the result needs to be normalized before further use!
 
 ```{code-cell}
 def relax(solver, psi0):
-    for t, psi in solver.propagate(psi0, t0=0, num_steps=5):
-        psi_normalized = wp.normalize(psi)
-
-        energy = wp.expectation_value(hamiltonian, psi_normalized).real
-        energy2 = wp.expectation_value(hamiltonian*hamiltonian, psi_normalized).real
+    for t, psi in solver.propagate(psi0, t0=0, num_steps=5, filter=wp.normalize):
+        energy = wp.expectation_value(hamiltonian, psi).real
+        energy2 = wp.expectation_value(hamiltonian*hamiltonian, psi).real
         print(f"t = {t}:  E = {energy},   dE^2 = {energy2 - energy**2:.4}, |psi|^2 = {wp.trace(psi):.4}")
     return psi
 
@@ -85,6 +83,9 @@ def relax(solver, psi0):
 psi0 = wp.builder.product_wave_function(grid, wp.special.Gaussian(rms=2))
 relax(solver, psi0);
 ```
+
+We have used here a filter for the relaxation that automatically normalizes the wave function
+after every propagation step.
 
 Note how the energy uncertainties decay exponentially by about a factor of five for each time step.
 In the example here, we are basically converged after about three steps,
@@ -167,8 +168,29 @@ A few notes about the code:
   If I had chosen an even or odd function as initial state, I would only get excited states of that parity.
 * The code exploits a semi-internal detail of the orthonormalization function; it normalizes the first entry, then
   orthonormalizes the second etc., so that the last entry is our wave function with the other components removed.
-* We manipulate the state while we evolve it in time. Therefore, we can no longer `propagate()` in one go, but must
-  explicitly step through the solution.
+* We manipulate the state while we evolve it in time. Therefore, we no longer `propagate()` in one go, but step
+  explicitly through the solution.
+
+Note that we could do the orthonormalization with a filter function, by rewriting the relaxation as
+
+```{code-cell}
+def relax_v2_with_filter(solver, found_states):
+    psi = wp.builder.product_wave_function(grid, wp.special.Gaussian(x=1, rms=2))
+    print_data(psi, len(found_states), 0)
+
+    def orthonormalize(psi):
+        return wp.orthonormalize(found_states + [psi])[-1]
+
+    for t, psi in solver.propagate(psi, 0, 5, filter=orthonormalize):
+        print_data(psi, len(found_states), t)
+
+    print("----------------------")
+    return psi
+
+exc2 = relax_v2_with_filter(solver, [ground, exc1])
+```
+
+Which version you choose is a matter of preference.
 
 In theory, you can now go on to get arbitrary excited states with this technique.
 In practice, you need a full propagation for each subsequent excited state, 
@@ -215,7 +237,7 @@ for step in range(5):
     print(f"beta = {delta_beta * (step+1)},  Z = {wp.trace(rho):.4}")
 ```
 
-Because imaginary-time propagation only makes sense for a particular LvNE, you supply again
+Because imaginary-time propagation only makes sense for this particular LvNE, you supply again
 the Hamiltonian directly, not some Liouvillian.
 
 Side note: because the Liouvillian has the same spectrum as the Hamiltonian, we can use the
