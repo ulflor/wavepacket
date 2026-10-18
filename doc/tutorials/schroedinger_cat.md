@@ -46,6 +46,7 @@ A few notes about the code so far:
   This pattern avoids unintended, surprising side effects from modifying objects used already elsewhere.
   Note, though, that the Python interpreter does not always enforce this immutability,
   only IDEs or static checkers will complain.
+  If you use neither, you need to make sure you never modify objects after construction. 
 - When defining a grid, you can assign a name to the individual DOFs.
   The names are used for output (plots, log output),
   and can be used to reference the DOF in a more readable way than indices.
@@ -55,8 +56,8 @@ A few notes about the code so far:
   We use this pattern of applying either a single object or a list of objects
   extensively where one or multiple objects can be supplied.
 - We tried to keep the interfaces consistent where possible.
-  For example, all operators take the grid as first parameter, followed (where it makes sense) by the index
-  of the dimension along which the operator acts, followed by other parameters.
+  For example, all operators take the grid as first parameter, followed, where it makes sense, by the
+  degree of freedom along which the operator acts (index or name), followed by other parameters.
 - Wavepacket uses atomic units exclusively, which gets rid of most natural constants.
   The grid in the example here extends in both directions up to 20 Bohr radii, about 10 Angstrom.
 

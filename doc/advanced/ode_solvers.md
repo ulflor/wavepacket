@@ -16,7 +16,7 @@ For the impatient, the main results of the following treatise are:
 
 * Poor convergence can show up as a divergent norm.
   In practice, however, ODE solvers use adaptive step sizes;
-  for reasonable parameters, they just take forever.
+  for reasonable parameters, poor convergence shows up as extremely long calculation times.
 * The required time step, hence the performance,
   is dictated by the largest (absolute) eigenvalue, not by the typical energies.
 * Truncate aggressively and shift energies to improve performance.
@@ -43,7 +43,7 @@ This is a system of ordinary differential equations,
 and any explicit solver can be used for the time evolution, most notably Runge-Kutta algorithms.
 A similar derivation can be done for the Liouville von-Neumann equation for density operators.
 
-ODE solvers have the big advantage that they are robust work horses.
+ODE solvers have the big advantage that they are incredibly robust and easy to use work horses.
 You can throw any problem at them: time-dependent Hamiltonians, complex-valued Hamiltonians,  open systems, ...
 they will produce a solution.
 Nowadays, they always come with adaptive time steps,
@@ -101,7 +101,7 @@ Unfortunately, this intuition is incorrect.
 To understand what happens let us force a calculation to not converge.
 This is a contrived example; scipy's ODE solvers always use adaptive stepping,
 so we need to choose absurd parameters to render this mechanism ineffective.
-To understand where exactly things go awry,
+To understand where exactly things go wrong,
 we can plot the populations of the individual eigenstates
 
 ```{code-cell}

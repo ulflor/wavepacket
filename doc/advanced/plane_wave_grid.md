@@ -200,7 +200,7 @@ for t, psi in solver.propagate(psi0, 0.0, 4):
     plotter.plot(t, psi)
 ```
 
-While the calculation may not have been the most sophisticated approach,
+While the simple back-of-the-envelope calculation may not have been the most sophisticated approach,
 it was good enough to smoothly absorb the wave function without artifacts.
 For additional refinement,
 we would have used this estimate as a starting point to tune the NIP parameters.

@@ -261,7 +261,7 @@ The principal feasibility of this scheme for a given system can usually be check
 with back-of-an-envelope calculations and a few test propagations,
 but you should still always monitor the convergence.
 
-The cost scales with the number basis functions that you need.
+The cost scales with the number of basis functions that you need.
 As soon as the thermal excitation probability $\exp(-E \beta)$ becomes relevant for weakly-bound
 states, convergence becomes expensive.
 Hence, this approach is most useful for *low temperatures* with $k_BT$ on the order of the
