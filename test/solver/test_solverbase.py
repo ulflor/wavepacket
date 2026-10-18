@@ -55,3 +55,16 @@ def test_propagation(grid_1d):
     assert times == [0.0, 2.0, 4.0, 6.0]
     for i in range(4):
         assert_close(psis[i], psi0 + i)
+
+
+def test_propagation_with_filter(grid_1d):
+    solver = DummySolver(2.0)
+    psi0 = wp.testing.random_state(grid_1d, 1)
+    test_filter = lambda state: state - 1
+
+    results = [x for x in solver.propagate(psi0, 0.0, 3, filter=test_filter)]
+    states = [x[1] for x in results]
+
+    # Note: This implicitly tests that the filter is not applied to the returned initial state
+    for i in range(4):
+        assert_close(states[i], psi0, diff=1e-14)

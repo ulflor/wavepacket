@@ -1,7 +1,11 @@
 from abc import ABC, abstractmethod
-from typing import Final, Iterator
+from typing import Callable, Final, Iterator
 
 import wavepacket as wp
+
+from ..grid.state import State
+
+type Filter = Callable[[State], State]
 
 
 class SolverBase(ABC):
@@ -64,7 +68,12 @@ class SolverBase(ABC):
         raise NotImplementedError()
 
     def propagate(
-        self, state0: wp.grid.State, t0: float, num_steps: int, include_first: bool = True
+        self,
+        state0: wp.grid.State,
+        t0: float,
+        num_steps: int,
+        include_first: bool = True,
+        filter: Filter | None = None,
     ) -> Iterator[tuple[float, wp.grid.State]]:
         """
         Generator function that yields the propagated wave function at multiple time steps.
@@ -82,6 +91,11 @@ class SolverBase(ABC):
             For how many elementary time steps the state should be propagated.
         include_first : bool
             If true, the function will start by yielding the initial state.
+        filter: Filter | None
+            If set, the filter is applied after each propagation step, and the output is used
+            for further propagation.
+            Use the filter for automated post-processing, e.g., normalization, symmetry constraints,
+            or for squeezing absorbing boundary conditions into a Chebychev solver.
 
         Yields
         ------
@@ -111,4 +125,6 @@ class SolverBase(ABC):
         for step in range(num_steps):
             t = t0 + step * self.dt
             state = self.step(state, t)
+            if filter is not None:
+                state = filter(state)
             yield t + self.dt, state
