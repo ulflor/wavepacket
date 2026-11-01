@@ -14,6 +14,9 @@ Breaking changes:
 
 Major changes:
 
+- (#57) Added a "filter" argument to the propagate() function that allows modification
+        of the state after each propagation time step.
+
 - (#28) Added a SubspaceTransformation to transform into a subspace
         spanned by a basis, for example, by a few Hamiltonian eigenstates.
   - added a SubspaceTransformation class
@@ -27,6 +30,10 @@ Major changes:
         optional more readable referencing the degree of freedom in lieu of indices.
 
 New documentation / examples:
+
+- (#57) Relaxation tutorial demonstrates automatic normalization using a filter.
+- (#57) Chebychev tutorial demonstrates how to add absorbing boundary conditions
+        using a filter
 
 Minor changes:
 
