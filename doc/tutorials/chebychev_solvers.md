@@ -25,7 +25,8 @@ Advantages of the Chebychev solver:
 Drawbacks of the Chebychev solver:
 
 * does not work for time-dependent systems
-* does not work with complex eigenvalues (open systems, absorbing boundary conditions)
+* does not work with complex eigenvalues (open systems, absorbing boundary conditions),
+  unless you add them in a perturbative-like fashion.
 * setup is more complex
 
 ## Setting up a Chebychev solver
@@ -205,6 +206,84 @@ solver = wp.solver.ChebychevSolver(truncated_equation, 4 * np.pi/10, (0, 70))
 for t, psi in solver.propagate(psi0, t0=0.0, num_steps=10):
     wp.log(t, psi)
 ```
+
+
+## Adding absorbing boundary conditions
+
+The Chebychev solver cannot handle Hamiltonians with complex eigenvalues,
+therefore it does not work natively with absorbing boundary conditions / negative imaginary potentials.
+However, you can squeeze in absorbing boundaries by absorbing between the propagation steps.
+What we formally do is an operator splitting
+
+\begin{align*}
+    \mathrm{e}^{-\imath (\hat H - \imath \hat V_\mathrm{abs}) \Delta t}
+    = \mathrm{e}^{-\hat V_\mathrm{abs} \Delta t} \ \mathrm{e}^{-\imath \hat H \Delta t}
+        + \mathcal{O}(\Delta t^2)
+\end{align*}
+
+The propagation with the real-valued Hamiltonian (second term) is done with the Chebychev solver,
+and the imaginary potential is applied manually.
+
+Note that the error of this so-called Trotter splitting is rather large,
+both because of the quadratic scaling with the time step
+and because we want to use large time steps for efficiency.
+The error also scales with the commutator between the Hamiltonian and the negative imaginary potential,
+that is, crudely speaking, with the interaction strength between the two terms.
+Now given this unfavorable setting, how can we even hope to get away with such an approximation?
+
+The reason is that we choose the negative imaginary potential such that, for all relevant states,
+the Hamiltonian interacts little with the negative imaginary potential;
+we actively avoid too large potentials to keep the "normal" dynamics as unperturbed as possible.
+This is discussed in {doc}`/advanced/plane_wave_grid`, where we introduce absorbing boundary conditions.
+Qualitatively, the only change here is that we might want to reduce the size of the imaginary potential
+even further to avoid numerical artifacts.
+
+To show how to implement this method, let us recycle the example from {doc}`/advanced/plane_wave_grid`.
+
+```{code-cell}
+import numpy as np
+
+def morse_potential(x):
+    r_e = 1.821
+    alpha = 1.189
+    D = 0.1994
+
+    return D * (1 - np.exp(-alpha * (x - r_e)))**2
+
+dof = wp.grid.PlaneWaveDof(0.7, 12, 256)
+grid = wp.grid.Grid(dof)
+
+kinetic = wp.operator.CartesianKineticEnergy(grid, 0, mass=1728.539, cutoff=0.7)
+potential = wp.operator.Potential1D(grid, 0, morse_potential, cutoff=0.7)
+equation = wp.expression.SchroedingerEquation(kinetic + potential)
+
+shape = wp.special.Gaussian(x=1.4, p=35, rms=0.15)
+psi0 = wp.builder.product_wave_function(grid, shape)
+```
+
+The `propagate()` function offers a `filter` argument to modify the wave function in-between propagation steps.
+This we can use to squeeze in the absorbing boundaries:
+
+```{code-cell}
+dt = 100
+
+def absorber(x):
+    interval = np.ones(x.shape)
+    interval[x < 8] = 0
+    absorbing_potential = interval * 0.025 / 4 * (x-8)**2
+    return np.exp(-absorbing_potential * dt)
+exp_nip = wp.operator.Potential1D(grid, 0, absorber)
+
+
+solver = wp.solver.ChebychevSolver(equation, dt=dt, spectrum=[0, 1.4])
+plotter = wp.plot.StackedPlot1D(6, psi0, potential, kinetic+potential)
+for t, psi in solver.propagate(psi0, 0.0, 5, filter=lambda psi: exp_nip.apply(psi, 0)):
+    plotter.plot(t, psi)
+```
+
+The plots demonstrate that the molecule still dissociates while the wave function is absorbed smoothly.
+Had we found significant artifacts from the sudden absorption (e.g., reflections),
+we would have to reduce the strength of the potential.
 
 [^ChebychevReal]: H. Tal Ezer and R. Kosloff, J. Chem. Phys. 81:3967 (1986)
                        <https://openscholar.huji.ac.il/sites/default/files/ronniekosloff/files/jcp1.448136.pdf>
