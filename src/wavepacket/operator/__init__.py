@@ -13,6 +13,7 @@ __all__ = [
     "TimeDependentOperator",
     "LaserField",
     "Potential1D",
+    "PotentialND",
     "Projection",
     "Constant",
     "TensorOperator",
@@ -28,4 +29,4 @@ from .fbroperators import (
 from .channel_operators import Channel, Coupling
 from .misc_operators import Projection, Constant, TensorOperator
 from .time_dependent_operators import TimeDependentOperator, LaserField
-from .potentials import Potential1D
+from .potentials import Potential1D, PotentialND
