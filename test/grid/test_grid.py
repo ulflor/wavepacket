@@ -145,7 +145,7 @@ def test_get_channel_dof():
     assert grid_with_two_channels.get_single_channel_dof() is None
 
 
-def test_grid_dvr_points_with_invalid_data():
+def test_grid_points_with_invalid_data():
     grid = build_grid([1, 2, 3])
 
     with pytest.raises(wp.InvalidValueError):
@@ -155,8 +155,15 @@ def test_grid_dvr_points_with_invalid_data():
     with pytest.raises(wp.InvalidValueError):
         grid.dvr_points_nd("invalid_index")
 
+    with pytest.raises(wp.InvalidValueError):
+        grid.fbr_points_nd(-4)
+    with pytest.raises(wp.InvalidValueError):
+        grid.fbr_points_nd(3)
+    with pytest.raises(wp.InvalidValueError):
+        grid.fbr_points_nd("invalid_index")
 
-def test_get_dvr_points():
+
+def test_get_grid_points():
     dof1 = wp.grid.PlaneWaveDof(1, 3, 4)
     dof2 = wp.grid.PlaneWaveDof(8, 9, 2)
     grid = wp.grid.Grid([dof1, dof2], ["a", "b"])
@@ -166,3 +173,9 @@ def test_get_dvr_points():
     assert_array_equal(grid.dvr_points_nd(0), x_nd)
     assert_array_equal(grid.dvr_points_nd(-1), y_nd)
     assert_array_equal(grid.dvr_points_nd("b"), y_nd)
+
+    kx_nd, ky_nd = np.meshgrid(dof1.fbr_points, dof2.fbr_points, indexing="ij")
+    assert kx_nd.shape == grid.shape
+    assert_array_equal(grid.fbr_points_nd(0), kx_nd)
+    assert_array_equal(grid.fbr_points_nd(-1), ky_nd)
+    assert_array_equal(grid.fbr_points_nd("b"), ky_nd)

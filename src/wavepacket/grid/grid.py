@@ -103,6 +103,19 @@ class Grid:
         # inefficient, but we do not expect this function to be called in a tight loop
         return np.ones(self.shape) * self.broadcast(dvr_1d, normalized_index)
 
+    def fbr_points_nd(self, index: wpt.IndexOrName) -> wpt.RealData:
+        """
+        Returns the N-dimensional FBR grid for the given degree of freedom.
+
+        In contrast to direct access through `dofs[index].fbr_points`this function
+        returns a full-dimensional array that only changes along the index-th degree of freedom.
+        """
+        normalized_index = self.get_index(index)
+        fbr_1d = self.dofs[normalized_index].fbr_points
+
+        # inefficient, but we do not expect this function to be called in a tight loop
+        return np.ones(self.shape) * self.broadcast(fbr_1d, normalized_index)
+
     def get_index(self, index: wpt.IndexOrName) -> int:
         """
         Translates a dof index or name into the dof index.
