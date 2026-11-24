@@ -1,4 +1,4 @@
-from typing import Final, override
+from typing import Callable, Final, override
 
 import numpy as np
 
@@ -31,13 +31,17 @@ class PlaneWaveFbrOperator(OperatorBase):
     generator : wpt.Generator
         A callable that gives the operator value for each FBR point.
     cutoff: float | None, default None
-        If set, truncate all operator values whose real value is above the cutoff.
+        If set, truncate all operator values whose absolute real value is above the cutoff.
         Default is not to truncate.
 
     Raises
     ------
     wp.InvalidValueError
         If the supplied degree of freedom is invalid or not a plane wave expansion.
+
+    See Also
+    --------
+    wp.operator.PlaneWaveFbrOperatorND: for the full-dimensional variant.
     """
 
     def __init__(
@@ -103,7 +107,7 @@ class CartesianKineticEnergy(PlaneWaveFbrOperator):
     mass : float
         The mass of the particle.
     cutoff: float | None, default=None
-        If set, truncate all operator values whose real value is above the cutoff.
+        If set, truncate all operator values whose absolute real value is above the cutoff.
         Default is not to truncate.
 
     Attributes
@@ -154,7 +158,7 @@ class FbrOperator1D(OperatorBase):
     generator : wpt.Generator
         A callable that gives the operator value for each FBR point.
     cutoff: float | None, default None
-        If set, truncate all operator values whose real value is above the cutoff.
+        If set, truncate all operator values whose absolute real value is above the cutoff.
         Default is not to truncate.
     """
 
@@ -218,13 +222,14 @@ class RotationalKineticEnergy(FbrOperator1D):
     inertia : float
         The fixed moment of inertia of the rotor.
     cutoff: float | None, default None
-        If set, truncate all operator values whose real value is above the cutoff.
+        If set, truncate all operator values whose absolute real value is above the cutoff.
         Default is not to truncate.
 
     Attributes
     ----------
     inertia: float, readonly
         The fixed moment of inertia of the rotor.
+
     Raises
     ------
     wp.InvalidValueError
@@ -251,3 +256,83 @@ class RotationalKineticEnergy(FbrOperator1D):
             lambda fbr_points: fbr_points * (fbr_points + 1) / (2 * inertia),
             cutoff=cutoff,
         )
+
+
+class PlaneWaveFbrOperatorND(OperatorBase):
+    """
+    Class that implements a multidimensional operator in momentum space.
+
+    The operator performs an FFT over all degrees of freedom expanded in plane waves,
+    multiplies the wave function with submitted data at each grid point, and transforms
+    back.
+
+    The main purpose of this operator over py:class`wp.operator.PlaneWaveFbrOperator`
+    is efficiency. Instead of transforming each degree of freedom and multiplying with a
+    one-dimensional potential in FBR, a multidimensional transformation is considerably faster.
+    The other reason is compactness, because you only need to define a single operator.
+
+    Parameters
+    ----------
+    grid: wp.grid.Grid
+        The grid on which the operator is defined.
+    generator: Callable[[wp.grid.Grid], wpt.ComplexData]
+        The generator for the operator values. It gets the grid as input and returns
+        a full-dimensional tensor to be multiplied with the state at each grid point.
+    cutoff: float | None, default None
+        If set, truncate all operator values whose absolute real value is above the cutoff.
+
+    Raises
+    ------
+    wp.BadGridError
+        Raised if the grid has no plane wave degree of freedom.
+        This operator is pointless for such a grid.
+
+    See Also
+    --------
+    wp.operator.PlaneWaveFbrOperator: for the one-dimensional variant.
+    """
+
+    def __init__(
+        self,
+        grid: wp.grid.Grid,
+        generator: Callable[[wp.grid.Grid], wpt.ComplexData],
+        cutoff: float | None = None,
+    ) -> None:
+        if not any(isinstance(d, wp.grid.PlaneWaveDof) for d in grid.dofs):
+            raise wp.BadGridError(
+                "PlaneWaveFbrOperatorND requires at least one PlaneWaveDof in the grid."
+            )
+
+        self._axes = [
+            n for n, d in enumerate(grid.dofs) if isinstance(d, wp.grid.PlaneWaveDof)
+        ]
+        self._bra_axes = [n + grid.ndim for n in self._axes]
+
+        unit_shape = len(grid.dofs) * (1,)
+        data = generator(grid).copy()
+        assert data.shape == grid.shape
+
+        if cutoff is not None:
+            data = clip_real(data, -cutoff, cutoff)
+
+        self._wf_data = data
+        self._ket_data = data.reshape(data.shape + unit_shape)
+        self._bra_data = data.reshape(unit_shape + data.shape)
+
+        self._wf_data = np.fft.ifftshift(self._wf_data, axes=self._axes)
+        self._ket_data = np.fft.ifftshift(self._ket_data, axes=self._axes)
+        self._bra_data = np.fft.ifftshift(self._bra_data, axes=self._bra_axes)
+
+        super().__init__(grid, False)
+
+    def apply_to_wave_function(self, psi: wpt.ComplexData, t: float) -> wpt.ComplexData:
+        psi_fft = np.fft.fftn(psi, axes=self._axes)
+        return np.fft.ifftn(self._wf_data * psi_fft, axes=self._axes)
+
+    def apply_from_left(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
+        rho_fft = np.fft.fftn(rho, axes=self._axes)
+        return np.fft.ifftn(self._ket_data * rho_fft, axes=self._axes)
+
+    def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
+        rho_fft = np.fft.ifftn(rho, axes=self._bra_axes)
+        return np.fft.fftn(rho_fft * self._bra_data, axes=self._bra_axes)

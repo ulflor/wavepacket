@@ -9,6 +9,7 @@ __all__ = [
     "RotationalKineticEnergy",
     "OperatorBase",
     "PlaneWaveFbrOperator",
+    "PlaneWaveFbrOperatorND",
     "FbrOperator1D",
     "TimeDependentOperator",
     "LaserField",
@@ -23,6 +24,7 @@ from .operatorbase import OperatorBase
 from .fbroperators import (
     CartesianKineticEnergy,
     PlaneWaveFbrOperator,
+    PlaneWaveFbrOperatorND,
     FbrOperator1D,
     RotationalKineticEnergy,
 )
