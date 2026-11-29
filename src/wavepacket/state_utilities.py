@@ -8,9 +8,8 @@ import wavepacket.typing as wpt
 
 
 def _take_diagonal(data: wpt.ComplexData, grid: wp.grid.Grid) -> wpt.RealData:
-    # note: the diagonal should be real and positive but for numerical issues
     matrix_form = np.reshape(data, (grid.size, grid.size))
-    diagonal = np.abs(np.diag(matrix_form))
+    diagonal = np.diag(matrix_form)
     return np.reshape(diagonal, grid.shape)
 
 
@@ -62,7 +61,8 @@ def dvr_density(state: wp.grid.State, dof: wpt.IndexOrName | None = None) -> wpt
         if state.is_wave_function():
             weighted_density = np.abs(state.data * state.data)
         elif state.is_density_operator():
-            weighted_density = _take_diagonal(state.data, state.grid)
+            # Any sane density should have a non-negative, real diagonal.
+            weighted_density = np.abs(_take_diagonal(state.data, state.grid))
         else:
             raise wp.BadStateError("Input is not a valid state.")
         weighted_density = weighted_density.swapaxes(0, dof_index)
@@ -91,7 +91,8 @@ def dvr_density(state: wp.grid.State, dof: wpt.IndexOrName | None = None) -> wpt
             data = dof.to_dvr(data, index)
             data = dof.to_dvr(data, index + grid.ndim)
 
-        return _take_diagonal(data, grid)
+        # Any sane density should have a non-negative, real diagonal.
+        return np.abs(_take_diagonal(data, grid))
     else:
         raise wp.BadStateError("Input is not a valid state.")
 
@@ -146,7 +147,8 @@ def fbr_density(state: wp.grid.State, dof: wpt.IndexOrName | None = None) -> wpt
             data = dof_obj.to_fbr(data, index)
             data = dof_obj.to_fbr(data, index + grid.ndim, is_ket=False)
 
-        density = _take_diagonal(data, grid)
+        # Any sane density should have a non-negative, real diagonal.
+        density = np.abs(_take_diagonal(data, grid))
     else:
         raise wp.BadStateError("Input is not a valid state.")
 
