@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from typing import Callable, Final, override
 
 import numpy as np
@@ -93,7 +94,7 @@ class PlaneWaveFbrOperator(OperatorBase):
 
 class CartesianKineticEnergy(PlaneWaveFbrOperator):
     """
-    Convenience class that implements the common Cartesian kinetic energy operator.
+    Operator that implements a one-dimensional kinetic energy in Cartesian coordinates.
 
     The form of the operator is :math:`-\\frac{1}{2m} \\ \\frac{\\partial^2}{\\partial x^2}`.
     It requires the degree of freedom to be a :py:class:`wavepacket.grid.PlaneWaveDof`.
@@ -336,3 +337,56 @@ class PlaneWaveFbrOperatorND(OperatorBase):
     def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         rho_fft = np.fft.ifftn(rho, axes=self._bra_axes)
         return np.fft.fftn(rho_fft * self._bra_data, axes=self._bra_axes)
+
+
+class CartesianKineticEnergyND(PlaneWaveFbrOperatorND):
+    """
+    Implementation of a multidimensional kinetic energy in Cartesian coordinates.
+
+    The form of the operator is :math:`\sum_i -\\frac{1}{2m_i} \\ \\frac{\\partial^2}{\\partial x_i^2}`,
+    where the sum runs over multiple degrees of freedom.
+    It requires the degrees of freedom to be a :py:class:`wavepacket.grid.PlaneWaveDof`.
+    You could achieve the same result by summing multiple instances of
+    :py:class`wavepacket.operator.CartesianKineticEnergy`, except that the multidimensional
+    expression is more compact to write down and has better truncation.
+
+    Parameters
+    ----------
+    grid : wp.grid.Grid
+        The grid on which the operator is defined.
+    masses : Mapping[wpt.IndexOrName, float]
+        The mass along each degree of freedom.
+        The operator acts only on those degrees that are listed here.
+    cutoff: float | None, default=None
+        If set, truncate all operator values whose absolute real value is above the cutoff.
+        Default is not to truncate.
+
+    Raises
+    ------
+    wp.InvalidValueError
+        If any mass is not positive, or if the degree of freedom is invalid or does not describe a
+        plane wave expansion.
+    """
+
+    def __init__(
+        self,
+        grid: wp.grid.Grid,
+        masses: Mapping[wpt.IndexOrName, float],
+        cutoff: float | None = None,
+    ) -> None:
+        if not masses:
+            raise wp.InvalidValueError("Cartesian kinetic energy requires at least one mass.")
+        for key in masses:
+            index = grid.get_index(key)
+            if not isinstance(grid.dofs[index], wp.grid.PlaneWaveDof):
+                raise wp.InvalidValueError(f"Dof '{key}' is not a PlaneWaveDof.")
+            if masses[key] <= 0:
+                raise wp.InvalidValueError(f"Mass must be positive, but was '{masses[key]}'.")
+
+        def generator(grid: wp.grid.Grid) -> wpt.ComplexData:
+            result = np.zeros(grid.shape)
+            for dof_label, mass in masses.items():
+                result += grid.fbr_points_nd(dof_label) ** 2 / (2 * mass)
+            return result
+
+        super().__init__(grid, generator, cutoff)

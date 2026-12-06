@@ -3,6 +3,11 @@ from numpy.testing import assert_allclose
 import pytest
 
 import wavepacket as wp
+from wavepacket.operator import (
+    CartesianKineticEnergy,
+    CartesianKineticEnergyND,
+    PlaneWaveFbrOperatorND,
+)
 import wavepacket.typing as wpt
 
 
@@ -20,7 +25,7 @@ def gen_nd(grid: wp.grid.Grid) -> wpt.ComplexData:
 
 def test_reject_wrong_grid_shape(grid_2d):
     with pytest.raises(Exception):
-        wp.operator.PlaneWaveFbrOperatorND(grid_2d, lambda g: g.dofs[0].dvr_points)
+        PlaneWaveFbrOperatorND(grid_2d, lambda g: g.dofs[0].dvr_points)
 
 
 def test_reject_non_fft_grid():
@@ -28,7 +33,7 @@ def test_reject_non_fft_grid():
     grid = wp.grid.Grid([dof, dof])
 
     with pytest.raises(wp.BadGridError):
-        wp.operator.PlaneWaveFbrOperatorND(grid, lambda g: g.dvr_points_nd(0))
+        PlaneWaveFbrOperatorND(grid, lambda g: g.dvr_points_nd(0))
 
 
 def test_apply_operator():
@@ -45,7 +50,7 @@ def test_apply_operator():
         - 0.5j * wp.operator.Potential1D(grid, 1, gen_1d)
         - wp.operator.PlaneWaveFbrOperator(grid, 2, gen_1d)
     )
-    op = wp.operator.PlaneWaveFbrOperatorND(grid, gen_nd)
+    op = PlaneWaveFbrOperatorND(grid, gen_nd)
     op_psi = op.apply(psi, 0.0)
 
     result = op.apply_to_wave_function(psi.data, 0.0)
@@ -86,16 +91,56 @@ def test_cutoff():
     assert wp.trace(psi) == pytest.approx(1, abs=1e-12)
 
     # Make sure our uncut operator has values well outside the truncation range
-    op_raw = wp.operator.PlaneWaveFbrOperatorND(grid, gen_nd)
+    op_raw = PlaneWaveFbrOperatorND(grid, gen_nd)
     psi_raw = op_raw.apply_to_wave_function(psi.data, 0.0)
 
     psi_raw_fbr = np.real(to_fbr(psi_raw))
     assert np.any(psi_raw_fbr > 2 * cutoff)
 
     # now truncate
-    op_truncated = wp.operator.PlaneWaveFbrOperatorND(grid, gen_nd, cutoff=cutoff)
+    op_truncated = PlaneWaveFbrOperatorND(grid, gen_nd, cutoff=cutoff)
     psi_truncated = op_truncated.apply_to_wave_function(psi.data, 0.0)
 
     psi_truncated_fbr = np.real(to_fbr(psi_truncated))
     assert np.all(psi_truncated_fbr < 1.001 * cutoff)
     assert np.all(psi_truncated_fbr > -1.001 * cutoff)
+
+
+def test_cartesian_kinetic_energy_rejects_bad_args():
+    dof = wp.grid.PlaneWaveDof(-10, 10, 5)
+    rot = wp.grid.SphericalHarmonicsDof(5, 0)
+    grid = wp.grid.Grid([dof, rot, dof])
+
+    with pytest.raises(wp.InvalidValueError):
+        CartesianKineticEnergyND(grid, {})
+
+    with pytest.raises(wp.InvalidValueError):
+        CartesianKineticEnergyND(grid, {"3": 1.2})
+
+    with pytest.raises(wp.InvalidValueError):
+        CartesianKineticEnergyND(grid, {1: 2.0})
+
+    with pytest.raises(wp.InvalidValueError):
+        CartesianKineticEnergyND(grid, {0: -1.0})
+    with pytest.raises(wp.InvalidValueError):
+        CartesianKineticEnergyND(grid, {0: 0.0})
+
+
+def test_cartesian_kinetic_energy(grid_2d):
+    psi = wp.testing.random_state(grid_2d, 2)
+    rho = wp.builder.pure_density(psi)
+
+    op = CartesianKineticEnergyND(grid_2d, {0: 1.0, 1: 2.0})
+    ref_op = CartesianKineticEnergy(grid_2d, 0, 1.0) + CartesianKineticEnergy(grid_2d, 1, 2.0)
+
+    psi_op = op.apply_to_wave_function(psi.data, 0.0)
+    psi_ref = ref_op.apply_to_wave_function(psi.data, 0.0)
+    assert_allclose(psi_op, psi_ref, rtol=0, atol=1e-12)
+
+    rho_op = op.apply_from_left(rho.data, 0.0)
+    rho_ref = ref_op.apply_from_left(rho.data, 0.0)
+    assert_allclose(rho_op, rho_ref, rtol=0, atol=1e-12)
+
+    rho_op = op.apply_from_right(rho.data, 0.0)
+    rho_ref = ref_op.apply_from_right(rho.data, 0.0)
+    assert_allclose(rho_op, rho_ref, rtol=0, atol=1e-12)

@@ -4,6 +4,7 @@ This module contains classes that define operators on a given grid.
 
 __all__ = [
     "CartesianKineticEnergy",
+    "CartesianKineticEnergyND",
     "Channel",
     "Coupling",
     "RotationalKineticEnergy",
@@ -23,6 +24,7 @@ __all__ = [
 from .operatorbase import OperatorBase
 from .fbroperators import (
     CartesianKineticEnergy,
+    CartesianKineticEnergyND,
     PlaneWaveFbrOperator,
     PlaneWaveFbrOperatorND,
     FbrOperator1D,
