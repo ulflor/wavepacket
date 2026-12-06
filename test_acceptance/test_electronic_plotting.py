@@ -19,15 +19,14 @@ def test_plotting(delay: bool = False):
 
     x = wp.operator.Potential1D(grid, 0, lambda x: x, cutoff=20)
     y = wp.operator.Potential1D(grid, 1, lambda x: x, cutoff=20)
-    T_0 = wp.operator.CartesianKineticEnergy(grid, 0, mass=1, cutoff=20)
-    T_1 = wp.operator.CartesianKineticEnergy(grid, 1, mass=1, cutoff=20)
+    T = wp.operator.CartesianKineticEnergyND(grid, masses={0: 1.0, 1: 1.0}, cutoff=20)
     V = x * (wp.operator.Channel(grid, 0) - wp.operator.Channel(grid, 1))
     V_12 = y * wp.operator.Coupling(grid, 0, 1)
 
     x = wp.operator.Potential1D(grid_1d, 0, lambda x: x)
     pot_reduced = x * (wp.operator.Channel(grid_1d, 0) - wp.operator.Channel(grid_1d, 1))
 
-    hamiltonian = T_0 + T_1 + V + V_12
+    hamiltonian = T + V + V_12
     equation = wp.expression.SchroedingerEquation(hamiltonian)
 
     psi0 = wp.builder.product_wave_function(
