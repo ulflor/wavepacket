@@ -65,13 +65,6 @@ def test_apply_operator():
     expected = ref.apply_from_right(rho.data, 0.0)
     assert_allclose(result, expected, rtol=0, atol=1e-12)
 
-    # Just for completeness, let us take a final test
-    op_rho = wp.grid.State(grid, op.apply_from_left(rho.data, 0.0))
-    rho_op = wp.grid.State(grid, op.apply_from_right(rho.data, 0.0))
-    exp_op = wp.expectation_value(op, psi, 0.0)
-    assert_allclose(wp.trace(op_rho), exp_op, rtol=0, atol=1e-12)
-    assert_allclose(wp.trace(op_rho), wp.trace(rho_op), rtol=0, atol=1e-12)
-
 
 def test_cutoff():
     dof = wp.grid.PlaneWaveDof(-10, 10, 10)

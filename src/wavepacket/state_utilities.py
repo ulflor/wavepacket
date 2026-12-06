@@ -172,6 +172,10 @@ def trace(state: wp.grid.State) -> float:
     diagonal elements. For wave functions, it is the square of the usual
     L2 norm.
 
+    Note that only the real value of the trace is returned. For common use-cases,
+    this should not matter, but if you try to trace for example a non-Hermitian
+    density operator, the result will not be what you expect.
+
     Parameters
     ----------
     state: wp.grid.State
@@ -191,7 +195,7 @@ def trace(state: wp.grid.State) -> float:
         return np.abs(state.data**2).sum()
     elif state.is_density_operator():
         diagonal = _take_diagonal(state.data, state.grid)
-        return diagonal.sum()
+        return np.real(diagonal.sum())
     else:
         raise wp.BadStateError("Input is not a valid state.")
 
