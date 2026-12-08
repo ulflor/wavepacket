@@ -94,7 +94,7 @@ class Grid:
         """
         Returns the N-dimensional DVR grid for the given degree of freedom.
 
-        In contrast to direct access through `dofs[index].dvr_points`this function
+        In contrast to direct access through `dofs[index].dvr_points`, this function
         returns a full-dimensional array that only changes along the index-th degree of freedom.
         """
         normalized_index = self.get_index(index)
@@ -107,7 +107,7 @@ class Grid:
         """
         Returns the N-dimensional FBR grid for the given degree of freedom.
 
-        In contrast to direct access through `dofs[index].fbr_points`this function
+        In contrast to direct access through `dofs[index].fbr_points`, this function
         returns a full-dimensional array that only changes along the index-th degree of freedom.
         """
         normalized_index = self.get_index(index)

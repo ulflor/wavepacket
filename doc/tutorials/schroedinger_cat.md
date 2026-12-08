@@ -49,8 +49,9 @@ A few notes about the code so far:
   If you use neither, you need to make sure you never modify objects after construction. 
 - When defining a grid, you can assign a name to the individual DOFs.
   The names are used for output (plots, log output),
-  and can be used to reference the DOF in a more readable way than indices.
-  DOF names are optional though; we could have set up the operator with index 0 instead of "r".
+  and make references to the DOF more readable way than indices;
+  they can be used instead of an index wherever you reference a degree of freedom. 
+  DOF names are optional, though; we could have set up the operator with index 0 instead of "r".
 - For multidimensional grids, just supply a list of DOFs instead of a single DOF,
   e.g., `wp.grid.Grid([dof, dof])`.
   We use this pattern of applying either a single object or a list of objects

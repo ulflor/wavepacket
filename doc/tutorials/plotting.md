@@ -119,10 +119,13 @@ import numpy as np
 dof = wp.grid.PlaneWaveDof(-15, 15, 128)
 grid_2d = wp.grid.Grid([dof, dof])
 
-kinetic_2d = (wp.operator.CartesianKineticEnergy(grid_2d, 0, mass=1.0, cutoff=35)
-             + wp.operator.CartesianKineticEnergy(grid_2d, 1, mass=1.0, cutoff=35))
-potential_2d = (wp.operator.Potential1D(grid_2d, 0, lambda x: 0.5 * x ** 2, cutoff=35)
-               + wp.operator.Potential1D(grid_2d, 1, lambda x: 0.25 * x ** 2, cutoff=35))
+kinetic_2d = wp.operator.CartesianKineticEnergyND(
+    grid_2d, masses={0: 1.0, 1: 1.0}, cutoff=70
+)
+potential_2d = wp.operator.PotentialND(grid_2d,
+    lambda g: 0.5 * g.dvr_points_nd(0) ** 2 + 0.25 * g.dvr_points_nd(1) ** 2,
+    cutoff=70
+) 
 
 equation_2d = wp.expression.SchroedingerEquation(kinetic_2d + potential_2d)
 
@@ -135,7 +138,7 @@ for t, psi in solver_2d.propagate(psi0_2d, 0, 8):
     plot.plot(t, psi)
 ```
 
-The strange form of the potential comes from truncating the potential for efficiency.
+The finite potential contours come from truncating the potential for efficient propagation.
 The density stays away from the truncated area.
 This is a nice side effect: We can readily check if the truncation of the potential makes sense.
 

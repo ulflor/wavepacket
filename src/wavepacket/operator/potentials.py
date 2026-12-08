@@ -89,7 +89,7 @@ class PotentialND(OperatorBase):
         Potential energy values may be complex, then the imaginary part describes absorption or emission
         of the wave function.
         The function can obtain the multidimensional coordinates from py:meth`wp.grid.Grid.dvr_points_nd`,
-         using either indices or names for the degrees of freedom.
+        using either indices or names for the degrees of freedom.
     cutoff: float, default=None
         If set, defines the maximum potential value. Values larger than the cutoff are set to the cutoff.
         For complex potentials, only the real part is truncated.
