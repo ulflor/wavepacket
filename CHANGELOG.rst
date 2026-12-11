@@ -29,6 +29,9 @@ Major changes:
         These are used for output (plotting, logging), and for
         optional more readable referencing the degree of freedom in lieu of indices.
 
+- (#10) Added classes for multidimensional potentials, and multidimensional operators in
+        (plan-wave) FBR, in particular CartesianKineticEnergyND.
+
 New documentation / examples:
 
 - (#57) Relaxation tutorial demonstrates automatic normalization using a filter.
@@ -41,7 +44,9 @@ Minor changes:
         Python 3.12
 - (#61) Added mypy settings
 - (#71) Channel operators throw more often on errors (invalid channels)
-- (#71) The grid now has a "ndim" property for the number of dimensions / degrees of freedom
+- (#71) The grid class got a "ndim" property for the number of dimensions / degrees of freedom
+- (#10) The grid class got new functions dvr_points_nd() and fbr_points_nd()
+- (#10) Non-physical density operators with negative diagonal entries have their trace calculated correcly.
 - (#72) upgraded documentation dependencies
 
 Bug fixes:
