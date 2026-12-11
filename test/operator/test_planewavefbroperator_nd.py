@@ -1,14 +1,14 @@
 import numpy as np
-from numpy.testing import assert_allclose
 import pytest
+from numpy.testing import assert_allclose
 
 import wavepacket as wp
+import wavepacket.typing as wpt
 from wavepacket.operator import (
     CartesianKineticEnergy,
     CartesianKineticEnergyND,
     PlaneWaveFbrOperatorND,
 )
-import wavepacket.typing as wpt
 
 
 def gen_1d(x: wpt.RealData) -> wpt.RealData:
