@@ -52,6 +52,7 @@ A few notes about the code so far:
   and make references to the DOF more readable way than indices;
   they can be used instead of an index wherever you reference a degree of freedom. 
   DOF names are optional, though; we could have set up the operator with index 0 instead of "r".
+  If you use them, prefer short, descriptive names.
 - For multidimensional grids, just supply a list of DOFs instead of a single DOF,
   e.g., `wp.grid.Grid([dof, dof])`.
   We use this pattern of applying either a single object or a list of objects

@@ -31,6 +31,40 @@ To get there, the code ended up with a few common concepts.
   do not modify it afterwards.
 
 
+Main classes
+------------
+
+From the bottom up, the main class hierarchy in Wavepacket is as follows:
+
+* :py:class:`wavepacket.grid.DofBase`
+
+    This class describes the basis expansion / grid representation along a single degree
+    of freedom (DOF).
+
+* :py:class:`wavepacket.grid.Grid`
+
+    Multiple degrees of freedom can be combined into a multidimensional expansion / grid.
+
+* :py:class:`wavepacket.grid.State`
+
+    Once a grid is set up, you can define wave functions or density operators on this grid.
+
+* :py:class:`wavepacket.operator.OperatorBase`
+
+    You can also define operators on the grid, which take the coefficient vector of a state,
+    and transform it into another coefficient vector.
+
+* :py:class:`wavepacket.expression.ExpressionBase`
+
+    From operators, you build up (the right-hand side of) an equation of motion as a
+    sum of expressions. The expression also defines the state on which to act (in contrast
+    to the operator that is flexible in its use).
+
+* :py:class:`wavepacket.solver.SolverBase`
+
+    Once you have defined the equation of motion, you can solve it.
+
+
 Packages
 --------
 
