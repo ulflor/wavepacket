@@ -69,6 +69,10 @@ def test_transform_states(subspace_4d):
     expected_rho = wp.builder.pure_density(expected_psi)
     assert_close(result, expected_rho, 1e-12)
 
+    bad_state = wp.grid.State(psi.grid, np.ones([5]))
+    with pytest.raises(wp.BadStateError):
+        transform.transform(bad_state)
+
 
 def test_transform_states_back(subspace_4d):
     transform = wp.grid.SubspaceTransformation(subspace_4d)
@@ -82,3 +86,7 @@ def test_transform_states_back(subspace_4d):
     result_rho = transform.transform_back(rho)
     expected_rho = wp.builder.pure_density(expected_psi)
     assert_close(result_rho, expected_rho, 1e-12)
+
+    bad_state = wp.grid.State(transform.target_grid, np.ones([1, 2, 3, 4]))
+    with pytest.raises(wp.BadStateError):
+        transform.transform_back(bad_state)
