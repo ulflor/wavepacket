@@ -49,8 +49,8 @@ A few notes about the code so far:
   If you use neither, you need to make sure you never modify objects after construction. 
 - When defining a grid, you can assign a name to the individual DOFs.
   The names are used for output (plots, log output),
-  and make references to the DOF more readable way than indices;
-  they can be used instead of an index wherever you reference a degree of freedom. 
+  and can be use when referencing to the DOF to improve readability.
+  They can be used instead of an index wherever you reference a degree of freedom. 
   DOF names are optional, though; we could have set up the operator with index 0 instead of "r".
   If you use them, prefer short, descriptive names.
 - For multidimensional grids, just supply a list of DOFs instead of a single DOF,

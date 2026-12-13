@@ -14,7 +14,7 @@ or {download}`thermal_states.md` (Markdown)
 Sometimes, we wish to study systems at finite temperatures.
 To describe such systems, we need either a density operator or an ensemble of wave functions.
 The textbook expression for a thermal state is a density operator
-(we use atomic units throughout the text)
+(note that we use atomic units throughout the text)
 
 $$
     \hat \varrho_\mathrm{th} = \frac{1}{Z} \ \mathrm{e}^{- \beta \hat H}
@@ -24,7 +24,6 @@ $$
 
 with the inverse temperature $\beta = 1 / (k_B T)$
 in terms of Boltzmann's constant and the system temperature.
-Note that we use atomic units throughout this text.
 
 The thermal state itself is often not terribly interesting,
 but we want to calculate expectation values, typically the response to some perturbation,
@@ -81,11 +80,14 @@ Note that the chosen temperatures are high, well above thousand Kelvin.
 They should not be understood as examples of typical physics, but as numerical examples corresponding to different regimes:
 
 * For beta = 100 ($k_BT$ is 1/20th of D_e),
-  the temperature is on the order of the excitation energy.
+  the temperature is on the order of the vibrational excitation energy.
+  The system occupies mainly the ground and single excited states.
 * For beta = 25 ($k_BT$ is 1/5th of D_e),
-  the temperature is larger than the excitation energy, and significant compared to the dissociation energy
+  the temperature is larger than the vibrational excitation energy, and significant compared to the dissociation energy.
+  The system occupies several excited states.
 * For beta = 10 ($k_BT$ is 1/2 of D_e),
-  the temperature is on the order of the dissociation energy
+  the temperature is on the order of the dissociation energy.
+  The system occupies a multitude of excited states, because the spectrum becomes very dense above the dissociation energy.
 
 ## Method I: Using the thermal density operator directly
 
@@ -270,7 +272,7 @@ This situation is rather common for molecular vibrations and typical experimenta
 
 Determining the eigenstates and -energies through diagonalizing the Hamiltonian,
 as we did here, is usually out of question;
-memory and computations are similar to those of the density approach of Method I.
+the memory and computation cost is similar to those of the density approach of Method I.
 You are probably better off sticking to the accurate density-operator formalism than blindly adding
 complexity.
 
