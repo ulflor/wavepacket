@@ -178,7 +178,8 @@ class BasePlot1D(ABC):
                     line_styles[channel % len(line_styles)],
                 )
 
-        axes.legend(loc="upper right")
+        if self._num_channels > 1:
+            axes.legend(loc="upper right")
 
 
 class SimplePlot1D(BasePlot1D):
