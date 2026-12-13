@@ -60,7 +60,7 @@ class ChannelDof(DofBase):
             if len(set(channels)) != len(channels):
                 raise wp.InvalidValueError("Channel names must be unique.")
             num_channels = len(channels)
-            names = deepcopy(channels)
+            names = list(channels)
 
         self.names: Final[Sequence[str]] = names
         grid = np.arange(num_channels, dtype=float)

@@ -78,8 +78,8 @@ def dvr_density(state: wp.grid.State, dof: wpt.IndexOrName | None = None) -> wpt
     # calculates the density from the state
     if state.is_wave_function():
         data = state.data
-        for index, dof in enumerate(state.grid.dofs):
-            data = dof.to_dvr(data, index)
+        for index, _dof in enumerate(state.grid.dofs):
+            data = _dof.to_dvr(data, index)
 
         return np.abs(data * data)
     elif state.is_density_operator():
@@ -87,9 +87,9 @@ def dvr_density(state: wp.grid.State, dof: wpt.IndexOrName | None = None) -> wpt
         grid = state.grid
 
         # both, the bra and the ket indices are converted
-        for index, dof in enumerate(grid.dofs):
-            data = dof.to_dvr(data, index)
-            data = dof.to_dvr(data, index + grid.ndim)
+        for index, _dof in enumerate(grid.dofs):
+            data = _dof.to_dvr(data, index)
+            data = _dof.to_dvr(data, index + grid.ndim)
 
         # Any sane density should have a non-negative, real diagonal.
         return np.abs(_take_diagonal(data, grid))

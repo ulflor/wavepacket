@@ -63,11 +63,11 @@ class Grid:
         if isinstance(dofs, DofBase):
             dofs = [dofs]
 
-        self.shape: Final[tuple[int, ...]] = tuple(dof.size for dof in dofs)
-        self.operator_shape: Final[tuple[int, ...]] = self.shape + self.shape
-        self.size: Final[int] = math.prod(dof.size for dof in dofs)
         self.dofs: Final[Sequence[wp.grid.DofBase]] = list(dofs)
-        self.ndim: Final[int] = len(dofs)
+        self.shape: Final[tuple[int, ...]] = tuple(dof.size for dof in self.dofs)
+        self.operator_shape: Final[tuple[int, ...]] = self.shape + self.shape
+        self.size: Final[int] = math.prod(dof.size for dof in self.dofs)
+        self.ndim: Final[int] = len(self.dofs)
 
         # names need dofs for processing (we want a len() function)
         if names is None:
@@ -87,7 +87,7 @@ class Grid:
             raise wp.InvalidValueError("Duplicate names are not allowed.")
 
         # fast, convenient lookup
-        self._index_lookup = {n: n for n in range(-self.ndim, self.ndim)}
+        self._index_lookup: dict[str | int, int] = {n: n for n in range(-self.ndim, self.ndim)}
         self._index_lookup.update({name: index for index, name in enumerate(self.dof_names)})
 
     def dvr_points_nd(self, index: wpt.IndexOrName) -> wpt.RealData:
