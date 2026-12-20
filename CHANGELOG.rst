@@ -2,6 +2,19 @@
 ChangeLog
 =========
 
+0.7
+---
+
+Breaking changes:
+
+Major changes:
+
+New documentation / examples:
+
+Minor changes:
+
+Bug fixes:
+
 0.6
 ---
 
