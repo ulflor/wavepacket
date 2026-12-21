@@ -40,6 +40,10 @@ class TimeDependentOperator(OperatorBase):
     def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         return self._func(t).conjugate() * rho
 
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
+
 
 class LaserField(TimeDependentOperator):
     """

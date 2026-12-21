@@ -28,3 +28,7 @@ class DummyOperator(OperatorBase):
     @override
     def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         raise wp.BadFunctionCall("Should be patched.")
+
+    @override
+    def adjoint(self):
+        raise wp.BadFunctionCall("Should be patched.")

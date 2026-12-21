@@ -91,6 +91,10 @@ class PlaneWaveFbrOperator(OperatorBase):
         rho_fft = np.fft.ifft(rho, axis=self._bra_index)
         return np.fft.fft(rho_fft * self._bra_data, axis=self._bra_index)
 
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
+
 
 class CartesianKineticEnergy(PlaneWaveFbrOperator):
     """
@@ -204,6 +208,10 @@ class FbrOperator1D(OperatorBase):
         swapped_rho = np.swapaxes(rho, 0, self._bra_index)
         result = np.tensordot(self._matrix, swapped_rho, (0, 0))
         return np.swapaxes(result, 0, self._bra_index)
+
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
 
 
 class RotationalKineticEnergy(FbrOperator1D):
@@ -337,6 +345,10 @@ class PlaneWaveFbrOperatorND(OperatorBase):
     def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         rho_fft = np.fft.ifftn(rho, axes=self._bra_axes)
         return np.fft.fftn(rho_fft * self._bra_data, axes=self._bra_axes)
+
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
 
 
 class CartesianKineticEnergyND(PlaneWaveFbrOperatorND):

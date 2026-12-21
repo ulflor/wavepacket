@@ -66,6 +66,10 @@ class Channel(OperatorBase):
         result[self._channel, ...] = tmp[self._channel, ...]
         return np.swapaxes(result, 0, self._bra_index)
 
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
+
 
 class Coupling(OperatorBase):
     """
@@ -140,3 +144,7 @@ class Coupling(OperatorBase):
         result[self._to_index, ...] = tmp[self._from_index, ...]
         result[self._from_index, ...] = tmp[self._to_index, ...]
         return np.swapaxes(result, 0, self._bra_index)
+
+    @override
+    def adjoint(self):
+        raise NotImplementedError()

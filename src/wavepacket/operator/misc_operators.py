@@ -92,6 +92,10 @@ class Projection(OperatorBase):
         bra_projection = np.tensordot(coefficients, self._bra_nd, (1, 0))
         return np.reshape(bra_projection, self.grid.operator_shape)
 
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
+
 
 class Constant(OperatorBase):
     """
@@ -128,6 +132,10 @@ class Constant(OperatorBase):
     @override
     def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         return self.value * rho
+
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
 
 
 class TensorOperator(OperatorBase):
@@ -181,3 +189,7 @@ class TensorOperator(OperatorBase):
         tmp = np.reshape(rho, (self.grid.size, self.grid.size))
         result = np.tensordot(tmp, self._matrix, axes=(1, 0))
         return np.reshape(result, self.grid.operator_shape)
+
+    @override
+    def adjoint(self):
+        raise NotImplementedError()

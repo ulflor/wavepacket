@@ -184,6 +184,17 @@ class OperatorBase(ABC):
         """
         raise NotImplementedError()
 
+    @abstractmethod
+    def adjoint(self):
+        """
+        Returns the adjoint of this operator.
+
+        This function may return self, if the operator is self-adjoint, and may raise an exception if
+        there is no efficient way to calculate the adjoint operator. The adjoint operator inherits
+        truncations and similar restrictions.
+        """
+        raise NotImplementedError()
+
 
 class OperatorSum(OperatorBase):
     """
@@ -238,6 +249,10 @@ class OperatorSum(OperatorBase):
 
         return result
 
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
+
 
 class OperatorProduct(OperatorBase):
     """
@@ -288,3 +303,7 @@ class OperatorProduct(OperatorBase):
         for op in self._ops:
             result = op.apply_from_right(result, t)
         return result
+
+    @override
+    def adjoint(self):
+        raise NotImplementedError()

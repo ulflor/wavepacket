@@ -72,6 +72,10 @@ class Potential1D(OperatorBase):
     def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         return self._bra_data * rho
 
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
+
 
 class PotentialND(OperatorBase):
     """
@@ -126,3 +130,7 @@ class PotentialND(OperatorBase):
 
     def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         return self._bra_data * rho
+
+    @override
+    def adjoint(self):
+        raise NotImplementedError()
