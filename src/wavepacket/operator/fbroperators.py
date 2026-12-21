@@ -334,14 +334,17 @@ class PlaneWaveFbrOperatorND(OperatorBase):
 
         super().__init__(grid, False)
 
+    @override
     def apply_to_wave_function(self, psi: wpt.ComplexData, t: float) -> wpt.ComplexData:
         psi_fft = np.fft.fftn(psi, axes=self._axes)
         return np.fft.ifftn(self._wf_data * psi_fft, axes=self._axes)
 
+    @override
     def apply_from_left(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         rho_fft = np.fft.fftn(rho, axes=self._axes)
         return np.fft.ifftn(self._ket_data * rho_fft, axes=self._axes)
 
+    @override
     def apply_from_right(self, rho: wpt.ComplexData, t: float) -> wpt.ComplexData:
         rho_fft = np.fft.ifftn(rho, axes=self._bra_axes)
         return np.fft.fftn(rho_fft * self._bra_data, axes=self._bra_axes)
@@ -395,10 +398,10 @@ class CartesianKineticEnergyND(PlaneWaveFbrOperatorND):
             if masses[key] <= 0:
                 raise wp.InvalidValueError(f"Mass must be positive, but was '{masses[key]}'.")
 
-        def generator(grid: wp.grid.Grid) -> wpt.ComplexData:
-            result = np.zeros(grid.shape)
+        def generator(g: wp.grid.Grid) -> wpt.ComplexData:
+            result = np.zeros(g.shape)
             for dof_label, mass in masses.items():
-                result += grid.fbr_points_nd(dof_label) ** 2 / (2 * mass)
+                result += g.fbr_points_nd(dof_label) ** 2 / (2 * mass)
             return result
 
         super().__init__(grid, generator, cutoff)
