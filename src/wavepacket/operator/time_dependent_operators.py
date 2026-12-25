@@ -1,6 +1,7 @@
 import math
 from typing import Callable, override
 
+import numpy as np
 import wavepacket as wp
 import wavepacket.typing as wpt
 
@@ -42,7 +43,7 @@ class TimeDependentOperator(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        return TimeDependentOperator(self.grid, lambda t: np.conj(self._func(t)))
 
 
 class LaserField(TimeDependentOperator):

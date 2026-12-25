@@ -68,7 +68,8 @@ class Channel(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        # projection operators are self-adjoint
+        return self
 
 
 class Coupling(OperatorBase):
@@ -147,4 +148,4 @@ class Coupling(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        return self

@@ -4,6 +4,8 @@ from numpy.testing import assert_allclose
 import wavepacket as wp
 from wavepacket.testing import assert_close
 
+from .helpers import adjoint_operator_test
+
 
 def test_reject_invalid_types(grid_1d):
     op = wp.operator.CartesianKineticEnergy(grid_1d, 0, 1.0)
@@ -151,3 +153,11 @@ def test_other_arithmetics(grid_1d):
     got = other_product_with_constant.apply(psi, 0.0)
     expected = product_with_constant.apply(psi, 0.0)
     assert_close(got, expected, 1e-12)
+
+
+def test_adjoint(grid_1d):
+    op1 = wp.operator.Potential1D(grid_1d, 0, lambda x: x**2)
+    op2 = wp.operator.FbrOperator1D(grid_1d, 0, lambda x: x)
+
+    adjoint_operator_test(op1 + op2)
+    adjoint_operator_test(op1 * op2)

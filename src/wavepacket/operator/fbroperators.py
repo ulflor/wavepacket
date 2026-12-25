@@ -74,6 +74,8 @@ class PlaneWaveFbrOperator(OperatorBase):
         self._ket_data = grid.operator_broadcast(shifted_data, dof_index)
         self._bra_data = grid.operator_broadcast(shifted_data, dof_index, is_ket=False)
 
+        self._params = (dof, data)
+
         super().__init__(grid, False)
 
     @override
@@ -93,7 +95,9 @@ class PlaneWaveFbrOperator(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        return PlaneWaveFbrOperator(
+            self.grid, self._params[0], lambda x: np.conj(self._params[1])
+        )
 
 
 class CartesianKineticEnergy(PlaneWaveFbrOperator):
@@ -189,6 +193,8 @@ class FbrOperator1D(OperatorBase):
         self._bra_index = grid.ndim + self._ket_index
         self._matrix = matrix
 
+        self._params = (dof, fbr_values)
+
         super().__init__(grid, False)
 
     @override
@@ -211,7 +217,7 @@ class FbrOperator1D(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        return FbrOperator1D(self.grid, self._params[0], lambda x: np.conj(self._params[1]))
 
 
 class RotationalKineticEnergy(FbrOperator1D):
@@ -332,6 +338,8 @@ class PlaneWaveFbrOperatorND(OperatorBase):
         self._ket_data = np.fft.ifftshift(self._ket_data, axes=self._axes)
         self._bra_data = np.fft.ifftshift(self._bra_data, axes=self._bra_axes)
 
+        self._params = data
+
         super().__init__(grid, False)
 
     @override
@@ -351,7 +359,7 @@ class PlaneWaveFbrOperatorND(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        return PlaneWaveFbrOperatorND(self.grid, lambda g: np.conj(self._params))
 
 
 class CartesianKineticEnergyND(PlaneWaveFbrOperatorND):

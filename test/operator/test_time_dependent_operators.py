@@ -2,6 +2,8 @@ from numpy.testing import assert_allclose
 
 import wavepacket as wp
 
+from .helpers import adjoint_operator_test
+
 
 def test_time_dependent_operator(grid_2d):
     op = wp.operator.TimeDependentOperator(grid_2d, lambda t: 2j * t)
@@ -33,3 +35,9 @@ def test_real_valued_function(grid_2d):
 
     assert_allclose(psi.data * 25, psi_result, rtol=0, atol=1e-12)
     assert_allclose(ket_result, bra_result, rtol=0, atol=1e-12)
+
+
+def test_adjoint(grid_1d):
+    op = wp.operator.TimeDependentOperator(grid_1d, lambda t: (5 + 1j))
+
+    adjoint_operator_test(op)

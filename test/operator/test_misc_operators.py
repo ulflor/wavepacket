@@ -7,6 +7,8 @@ from numpy.testing import assert_allclose
 import wavepacket as wp
 from wavepacket.testing import assert_close
 
+from .helpers import adjoint_operator_test
+
 
 def orthogonal_states(grid: wp.grid.Grid) -> Tuple[wp.grid.State, wp.grid.State]:
     assert grid.ndim == 2
@@ -163,3 +165,19 @@ def test_tensor_operator_copies_input():
     result = op.apply(test_state, 0)
 
     assert wp.trace(result) > 1e-12
+
+
+def test_adjoint(grid_2d):
+    psi = wp.testing.random_state(grid_2d, 1)
+    projector = wp.operator.Projection(psi)
+    adjoint_operator_test(projector)
+
+    const = wp.operator.Constant(grid_2d, 1 + 1j)
+    adjoint_operator_test(const)
+
+    tensor_op = wp.operator.TensorOperator(
+        grid_2d,
+        (1 + 1j)
+        * np.arange(grid_2d.size**2).reshape(grid_2d.operator_shape).astype(np.float64),
+    )
+    adjoint_operator_test(tensor_op)

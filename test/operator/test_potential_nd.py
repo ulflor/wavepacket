@@ -1,9 +1,10 @@
-import numpy as np
 import pytest
 from numpy.testing import assert_allclose
 
 import wavepacket as wp
 import wavepacket.typing as wpt
+
+from .helpers import adjoint_operator_test
 
 
 def generator(grid: wp.grid.Grid) -> wpt.ComplexData:
@@ -49,3 +50,11 @@ def test_cutoff():
 
     assert_allclose(result[small_values], potential_values[small_values], rtol=0, atol=1e-12)
     assert_allclose(result[large_values], 10, rtol=0, atol=1e-12)
+
+
+def test_adjoint(grid_1d):
+    real_op = wp.operator.PotentialND(grid_1d, lambda g: g.dofs[0].dvr_points)
+    complex_op = wp.operator.PotentialND(grid_1d, lambda g: 1j * g.dofs[0].dvr_points)
+
+    adjoint_operator_test(real_op)
+    adjoint_operator_test(complex_op)

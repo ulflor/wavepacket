@@ -251,7 +251,8 @@ class OperatorSum(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        adjoint_ops = [op.adjoint() for op in self._ops]
+        return OperatorSum(adjoint_ops)
 
 
 class OperatorProduct(OperatorBase):
@@ -306,4 +307,6 @@ class OperatorProduct(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        adjoint_ops = [op.adjoint() for op in self._ops]
+        adjoint_ops.reverse()
+        return OperatorProduct(adjoint_ops)

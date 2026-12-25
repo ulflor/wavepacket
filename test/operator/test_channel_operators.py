@@ -5,6 +5,8 @@ from numpy.testing import assert_allclose, assert_array_equal
 import wavepacket as wp
 from wavepacket.testing import assert_close
 
+from .helpers import adjoint_operator_test
+
 
 def test_channel_rejects_invalid_arguments(grid_1d):
     channel_grid = wp.grid.Grid(wp.grid.ChannelDof(["a", "b", "c"]))
@@ -142,3 +144,14 @@ def test_coupling_apply_to_density_operator():
     assert_allclose(
         cpl_right, wp.builder.direct_product(ket, cpl_bra).data, atol=1e-12, rtol=0
     )
+
+
+def test_adjoint():
+    channel_grid = wp.grid.Grid(
+        [wp.grid.PlaneWaveDof(1, 2, 3), wp.grid.ChannelDof(4), wp.grid.PlaneWaveDof(1, 2, 5)]
+    )
+    coupling_op = wp.operator.Coupling(channel_grid, 1, -1)
+    channel_op = wp.operator.Channel(channel_grid, 2)
+
+    adjoint_operator_test(coupling_op)
+    adjoint_operator_test(channel_op)

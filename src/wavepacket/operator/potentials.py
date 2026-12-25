@@ -1,5 +1,7 @@
 from typing import Callable, override
 
+import numpy as np
+
 import wavepacket as wp
 import wavepacket.typing as wpt
 
@@ -58,6 +60,8 @@ class Potential1D(OperatorBase):
         self._ket_data = grid.operator_broadcast(data, dof_index)
         self._bra_data = grid.operator_broadcast(data, dof_index, False)
 
+        self._params = (dof, cutoff)
+
         super().__init__(grid, False)
 
     @override
@@ -74,7 +78,12 @@ class Potential1D(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        if np.issubdtype(self._wf_data.dtype, np.floating):
+            return self
+        else:
+            return Potential1D(
+                self.grid, self._params[0], lambda x: self._wf_data.conj(), self._params[1]
+            )
 
 
 class PotentialND(OperatorBase):
@@ -120,6 +129,8 @@ class PotentialND(OperatorBase):
         self._ket_data = data.reshape(data.shape + unit_shape)
         self._bra_data = data.reshape(unit_shape + data.shape)
 
+        self._params = cutoff
+
         super().__init__(grid, False)
 
     @override
@@ -136,4 +147,7 @@ class PotentialND(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        if np.issubdtype(self._wf_data.dtype, np.floating):
+            return self
+
+        return PotentialND(self.grid, lambda x: self._wf_data.conj(), self._params)

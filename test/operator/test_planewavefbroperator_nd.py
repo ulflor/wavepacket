@@ -10,6 +10,8 @@ from wavepacket.operator import (
     PlaneWaveFbrOperatorND,
 )
 
+from .helpers import adjoint_operator_test
+
 
 def gen_1d(x: wpt.RealData) -> wpt.RealData:
     return x
@@ -137,3 +139,12 @@ def test_cartesian_kinetic_energy(grid_2d):
     rho_op = op.apply_from_right(rho.data, 0.0)
     rho_ref = ref_op.apply_from_right(rho.data, 0.0)
     assert_allclose(rho_op, rho_ref, rtol=0, atol=1e-12)
+
+
+def test_adjoint(grid_1d):
+    cutoff = np.max(grid_1d.dofs[0].fbr_points) / 2
+    op = wp.operator.PlaneWaveFbrOperatorND(
+        grid_1d, lambda g: (1 + 1j) * g.fbr_points_nd(0), cutoff=cutoff
+    )
+
+    adjoint_operator_test(op)

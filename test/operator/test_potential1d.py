@@ -5,6 +5,8 @@ from numpy.testing import assert_allclose
 import wavepacket as wp
 import wavepacket.typing as wpt
 
+from .helpers import adjoint_operator_test
+
 
 def dummy_func(data: wpt.RealData) -> wpt.RealData:
     return data
@@ -71,3 +73,11 @@ def test_cutoff(grid_1d):
 
     assert np.any(raw_potential_values > cutoff)
     assert np.all(cut_potential_values <= cutoff)
+
+
+def test_adjoint(grid_1d):
+    real_op = wp.operator.Potential1D(grid_1d, 0, lambda x: x)
+    complex_op = wp.operator.Potential1D(grid_1d, 0, lambda x: 1j * x)
+
+    adjoint_operator_test(real_op)
+    adjoint_operator_test(complex_op)

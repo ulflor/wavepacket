@@ -94,7 +94,8 @@ class Projection(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        # projectors are self-adjoint
+        return self
 
 
 class Constant(OperatorBase):
@@ -135,7 +136,7 @@ class Constant(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        return Constant(self.grid, np.conj(self.value))
 
 
 class TensorOperator(OperatorBase):
@@ -192,4 +193,5 @@ class TensorOperator(OperatorBase):
 
     @override
     def adjoint(self):
-        raise NotImplementedError()
+        transposed_tensor = self._matrix.transpose().reshape(self.grid.operator_shape)
+        return TensorOperator(self.grid, np.conj(transposed_tensor))

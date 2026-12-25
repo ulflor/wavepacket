@@ -5,6 +5,8 @@ from numpy.testing import assert_allclose
 import wavepacket as wp
 import wavepacket.typing as wpt
 
+from .helpers import adjoint_operator_test
+
 
 def dummy_func(data: wpt.RealData) -> wpt.RealData:
     return 2.5 * data
@@ -118,3 +120,10 @@ def test_rotational_kinetic_energy_rejects_bad_arguments():
 
     with pytest.raises(wp.InvalidValueError):
         wp.operator.RotationalKineticEnergy(good_grid, 0, 0)
+
+
+def test_adjoint(grid_1d):
+    cutoff = np.max(grid_1d.dofs[0].fbr_points) / 2
+    op = wp.operator.FbrOperator1D(grid_1d, 0, lambda x: (1 + 1j) * x, cutoff=cutoff)
+
+    adjoint_operator_test(op)
