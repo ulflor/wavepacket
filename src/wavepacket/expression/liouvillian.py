@@ -86,3 +86,42 @@ class OneSidedLiouvillian(ExpressionBase):
         else:
             result = self._op.apply_from_right(state.data, t)
             return wp.grid.State(state.grid, result)
+
+
+class LindbladLiouvillian(ExpressionBase):
+    """
+    Liouvillian of Lindblad form.
+
+    You can add this Liouvillian to a normal commutator to add some environment effects.
+    The functional form is
+    :math:`\\gamma (\\hat L \\hat \\rho \\hat L^\\dagger - \\frac{1}{2} \\{\\hat L^\\dagger \\hat L, \\hat \\rho \\})`
+
+    Parameters
+    ----------
+    op: wp.operator.OperatorBase
+        The operator :math:`\\hat L` to apply to the density operator.
+        The operator may be time-dependent.
+    gamma: float
+        The relaxation rate :math:`\\gamma`.
+    """
+
+    def __init__(self, op: wp.operator.OperatorBase, gamma: float) -> None:
+        self._op = op
+        self._adjoint_op = op.adjoint()
+        self._gamma = gamma
+
+        super().__init__(op.time_dependent)
+
+    def apply(self, state: wp.grid.State, t: float) -> wp.grid.State:
+        if not state.is_density_operator():
+            raise wp.BadStateError("LindbladLiouvillian requires a density operator.")
+        if state.grid != self._op.grid:
+            raise wp.BadGridError("Input state is defined on the wrong grid.")
+
+        l_rho = self._op.apply_from_left(state.data, t)
+        rho_l_dagger = self._adjoint_op.apply_from_right(state.data, t)
+        term1 = self._adjoint_op.apply_from_right(l_rho, t)
+        term2 = self._adjoint_op.apply_from_left(l_rho, t)
+        term3 = self._op.apply_from_right(rho_l_dagger, t)
+
+        return wp.grid.State(state.grid, self._gamma * (term1 - 0.5 * (term2 + term3)))
