@@ -33,6 +33,7 @@ Wavepacket documentation
     advanced/plane_wave_grid
     advanced/ode_solvers
     advanced/polynomial_solvers
+    advanced/lindblad.md
 
 .. toctree::
     :caption: Other links
