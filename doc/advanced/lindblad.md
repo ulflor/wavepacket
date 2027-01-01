@@ -158,7 +158,7 @@ states = [s for E, s in energy_and_states[:40]]
 energies = [E for E, s in energy_and_states[:40]]
 
 trafo = wp.grid.SubspaceTransformation(states)
-hamiltonian_red = wp.grid.Potential1D(trafo.target_grid, lambda x: np.array(energies))
+hamiltonian_red = wp.grid.Potential1D(trafo.target_grid, lambda _: np.array(energies))
 rho0_red = trafo.transform(rho0)
 
 beta = 0.25
@@ -175,6 +175,12 @@ for t, rho_red in solver.propagate(rho0_red, 0, 4):
 
 The plots demonstrate how the state rapidly looses energy and thermalizes while retaining still
 some coherence over the course of the relaxation.
+The choice of matrix elements is based on the idea from our first guess.
+We assume that the system-bath interaction is bilinear and contains the system's coordinate operator,
+which is a sum of creation and annihilation operators and whose matrix elements scale with $\sqrt(n+1)$.
+
+A final note: Be aware that the relaxation term introduces small coherence terms.
+While these are negligible for most applications, this fact can be surprising.
 
 
 ## Pure dephasing
@@ -184,6 +190,26 @@ decay with a rate $\gamma/2 (L_{mm} - L_{nn})^2$ without any changes to the popu
 The thermalized system state is always stable because it has no off-diagonal elements in the
 energy eigenstate basis.
 
+Again, we want to remove only decoherence terms in the energy eigenstate basis,
+because only this basis guarantees a time-independent final state.
+The specific choice of decoherence terms is not based on any theory,
+but only serves for illustration.
+As an additional check, we can check the size of the coherence terms.
 
+```{code-cell}
+dephasing_op = wp.operator.Potential1D(energy_grid, 0, lambda _: np.arange(40))
+liouvillian = (wp.expression.CommutatorLiouvillian(hamiltonian_red)
+    + wp.expression.LindbladLiouvillian(dephasing_op, gamma=0.1)
 
-## Some oddities
+solver = wp.solver.OdeSolver(liouvillian, math.pi * 7 / 9)
+plotter = wp.plot.StackedPlot1D(5, psi0, potential, hamiltonian)
+for t, rho_red in solver.propagate(rho0_red, 0, 4):
+    rho = trafo.transform_back(rho_red)
+    plotter.plot(t, rho)
+    print(f"t={t},  max={np.abs(rho_red.data - np.diag(np.diag(rho_red.data))).max()}")
+```
+
+Because we have pure dephasing without relaxation,
+the wave function remains in highly excited states.
+These states typically oscillate around the origin,
+and these oscillations persist even after the coherence terms are mostly gone.
