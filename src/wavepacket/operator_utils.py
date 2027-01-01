@@ -55,7 +55,6 @@ def diagonalize(
     a matrix representation of the operator transforms the calculated eigenstates
     into a :py:class:`wavepacket.grid.State` for easier consumption, and provides a generator
     for looping instead of a matrix with all eigenvalues in one go.
-    This function diagonalizes a full, dense operator matrix, so it requires
 
     Typically, you solve the eigenproblem for time-independent operators,
     but you can also calculate instantaneous states and energies by specifying a time value.
